@@ -9,6 +9,8 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
 
   async function handleSend() {
+    if (!prompt.trim() || loading) return;
+
     setReply("");
     setError("");
     setLoading(true);
@@ -18,7 +20,7 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error || "error");
       } else {
@@ -32,22 +34,33 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6 space-y-4">
+    <main className="mx-auto max-w-2xl space-y-4 p-6">
       <h1 className="text-2xl font-bold">AI Wrapper</h1>
-      <textarea
-        className="w-full rounded border p-2"
-        rows={4}
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Enter your prompt..."
-      />
-      <button
-        className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
-        onClick={handleSend}
-        disabled={loading}
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void handleSend();
+        }}
       >
-        Send
-      </button>
+        <label className="sr-only" htmlFor="prompt">Prompt</label>
+        <textarea
+          id="prompt"
+          className="w-full rounded border p-2"
+          rows={4}
+          value={prompt}
+          onChange={(e) => setPrompt(e.target.value)}
+          placeholder="Enter your prompt..."
+          required
+        />
+        <button
+          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+          type="submit"
+          disabled={loading || !prompt.trim()}
+        >
+          {loading ? "Sending..." : "Send"}
+        </button>
+      </form>
       {loading && <p className="text-sm text-gray-500">Loading...</p>}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {reply && (

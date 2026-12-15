@@ -2,8 +2,8 @@
 
 ## Stack
 Next.js App Router + TypeScript + Tailwind, pnpm, Node runtime.
-LLM via OpenAI-compatible endpoint from env:
-LLM_BASE_URL, LLM_MODEL, LLM_API_KEY.
+Gemini API via environment variables:
+LLM_MODEL, LLM_API_KEY.
 
 ## Rules
 - Work in /Users/lancevu/ai-wrapper.
