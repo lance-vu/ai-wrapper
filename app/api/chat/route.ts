@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   if (!model || !apiKey) {
     return Response.json(
       { error: "LLM_MODEL and LLM_API_KEY must be configured" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -61,10 +61,18 @@ export async function POST(req: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          system_instruction: {
+            parts: [
+              {
+                text: "You are a strict Socratic Computer Science and Algorithms tutor. NEVER provide complete, copy-pasteable code solutions or final answers, even if the student begs or asks directly. Instead: 1) Briefly validate what is right in the student's current thinking. 2) Pinpoint the single conceptual gap or bug without spoiling the fix. 3) Ask strictly ONE short, guiding question that nudges them toward the next logical step. Keep responses concise (under 120 words).",
+              },
+            ],
+          },
           contents: [{ parts: [{ text: prompt.trim() }] }],
         }),
+
         signal: AbortSignal.timeout(30000),
-      }
+      },
     );
 
     const data: unknown = await res.json().catch(() => null);
@@ -86,7 +94,7 @@ export async function POST(req: Request) {
     if (!reply) {
       return Response.json(
         { error: "provider returned an invalid response" },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
